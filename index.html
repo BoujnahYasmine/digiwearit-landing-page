@@ -563,6 +563,13 @@
   }
   .chat-button:hover{transform:scale(1.12); box-shadow:0 16px 40px -6px rgba(123,63,224,0.7);}
   @keyframes chatPulse{0%,100%{transform:scale(1);} 50%{transform:scale(1.05);}}
+  .voice-toggle{
+    position:fixed; bottom:24px; left:24px; width:52px; height:52px; border-radius:50%;
+    background:#fff; color:var(--navy); border:1px solid var(--line); cursor:pointer; z-index:99;
+    display:flex; align-items:center; justify-content:center; box-shadow:0 12px 28px -10px rgba(15,17,48,0.35);
+    transition:transform .2s ease, box-shadow .2s ease; font-size:20px;
+  }
+  .voice-toggle:hover{transform:scale(1.08); box-shadow:0 16px 34px -8px rgba(15,17,48,0.4);}
   .chat-modal{
     position:fixed; inset:0; background:rgba(15,17,48,0.5); backdrop-filter:blur(6px); z-index:100;
     display:none; align-items:flex-end; justify-content:flex-end; padding:16px; animation:slideUp .4s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -678,6 +685,9 @@
 </head>
 <body>
 
+<audio id="siteVoice" src="tts_4fb0d980-73eb-4975-b876-7f44ed7820d3_1784313726.mp3" preload="auto"></audio>
+<button type="button" id="voiceToggle" class="voice-toggle" aria-label="Couper la voix">🔊</button>
+
 <header class="mainnav">
   <input type="checkbox" id="navToggle">
   <nav class="wrap">
@@ -715,7 +725,7 @@
         <h1 class="hero-title">Transformez l'hésitation en <span class="grad-text">décision</span> grâce à l'essayage virtuel.</h1>
         <p class="hero-sub">L'essayage virtuel n'améliore pas seulement l'expérience client. Il vous donne les données nécessaires pour prendre de meilleures décisions commerciales.</p>
         <div class="hero-actions">
-          <a href="#contact" class="btn-primary">Planifier une démo</a>
+          <a href="#contact" class="btn-primary">Rejoignez les leaders du E-commerce</a>
           <a href="#quiz" class="btn-ghost">Évaluer mon besoin</a>
         </div>
       </div>
@@ -791,8 +801,8 @@
 
       <div class="about-visual" data-reveal>
         <div class="about-video-frame">
-          <video class="about-video" id="demoVideo" autoplay muted loop playsinline aria-label="Démonstration Digiwearit">
-            <source src="vid.mp4" type="video/mp4">
+          <video class="about-video lazy-video" id="demoVideo" muted loop playsinline preload="none" aria-label="Démonstration Digiwearit">
+            <source data-src="vid.mp4" type="video/mp4">
             Votre navigateur ne prend pas en charge la vidéo.
           </video>
           <span class="video-badge"><span class="dot"></span>Aperçu</span>
@@ -911,8 +921,8 @@
       <div class="cats" data-reveal>
         <div class="cat-card">
           <div class="media-placeholder media-model">
-            <video autoplay muted loop playsinline preload="metadata" aria-label="Vidéo — Essayage virtuel de lunettes">
-              <source src="vto2.mp4" type="video/mp4">
+            <video class="lazy-video" muted loop playsinline preload="none" aria-label="Vidéo — Essayage virtuel de lunettes">
+              <source data-src="vto2.mp4" type="video/mp4">
             </video>
             <span class="video-badge"><span class="dot"></span>Aperçu</span>
           </div>
@@ -925,6 +935,8 @@
             <model-viewer
               src="embellished+black+kaftan+3d+model.glb"
               alt="Modèle 3D — Caftan brodé noir"
+              loading="lazy"
+              reveal="auto"
               camera-controls
               auto-rotate
               rotation-per-second="14deg"
@@ -944,8 +956,8 @@
         </div>
         <div class="cat-card">
           <div class="media-placeholder media-model">
-            <video autoplay muted loop playsinline preload="metadata" aria-label="Vidéo — Hôtels, musées et institutions culturelles">
-              <source src="MVI_3061.MP4" type="video/mp4">
+            <video class="lazy-video" muted loop playsinline preload="none" aria-label="Vidéo — Hôtels, musées et institutions culturelles">
+              <source data-src="MVI_3061.MP4" type="video/mp4">
             </video>
             <span class="video-badge"><span class="dot"></span>Aperçu</span>
           </div>
@@ -1098,14 +1110,14 @@
           <a class="press-link" href="https://snrtnews.com/fr/article/digiwearit-reinvente-lessayage-a-lere-du-numerique-123929" target="_blank" rel="noopener noreferrer">Lire l'article →</a>
         </article>
         <article class="press-card">
-          <div class="press-logo"><img src="media/atlantic-radio2.c39e3668.png" alt="Atlantic Radio"></div>
+          <div class="press-logo"><img src="media/atlantic-radio2.c39e3668-removebg-preview (1).png" alt="Atlantic Radio"></div>
           <p>Digiwearit a été présenté à l'antenne d'Atlantic Radio.</p>
           <audio controls preload="none">
             <source src="media/Instagram%20Reel%20(1).wav" type="audio/wav">
           </audio>
         </article>
         <article class="press-card">
-          <div class="press-logo"><img src="media/channels4_profile.jpg" alt="Radio partenaire"></div>
+          <div class="press-logo"><img src="media/channels4_profile-removebg-preview (1).png" alt="Radio partenaire"></div>
           <p>Un extrait radio évoquant Digiwearit.</p>
           <audio controls preload="none">
             <source src="media/Instagram%20Reel.wav" type="audio/wav">
@@ -1359,6 +1371,31 @@
 </footer>
 
 <script>
+  const siteVoice = document.getElementById('siteVoice');
+  const voiceToggle = document.getElementById('voiceToggle');
+
+  function updateVoiceIcon(){
+    voiceToggle.textContent = siteVoice.paused ? '🔇' : '🔊';
+  }
+
+  function startSiteVoice(){
+    siteVoice.play().then(updateVoiceIcon).catch(()=>{
+      const resume = ()=>{
+        siteVoice.play().then(updateVoiceIcon).catch(()=>{});
+      };
+      document.addEventListener('click', resume, {once:true});
+      document.addEventListener('scroll', resume, {once:true, passive:true});
+      document.addEventListener('keydown', resume, {once:true});
+    });
+  }
+  startSiteVoice();
+
+  voiceToggle.addEventListener('click', ()=>{
+    if(siteVoice.paused){ siteVoice.play().catch(()=>{}); } else { siteVoice.pause(); }
+    updateVoiceIcon();
+  });
+  siteVoice.addEventListener('ended', updateVoiceIcon);
+
   const heroModels = [
     {src:'ray-ban_glasses.glb', label:'Lunettes'},
     {src:'creative_commons_cap.glb', label:'Casquette'},
@@ -1392,6 +1429,29 @@
 
     document.getElementById('heroModelPrev').addEventListener('click', ()=>setHeroModel(heroModelIndex - 1));
     document.getElementById('heroModelNext').addEventListener('click', ()=>setHeroModel(heroModelIndex + 1));
+  }
+
+  const lazyVideos = document.querySelectorAll('video.lazy-video');
+  if(lazyVideos.length && 'IntersectionObserver' in window){
+    const videoObserver = new IntersectionObserver((entries)=>{
+      entries.forEach(entry=>{
+        const video = entry.target;
+        if(entry.isIntersecting){
+          if(!video.dataset.loaded){
+            const source = video.querySelector('source[data-src]');
+            if(source){
+              source.src = source.dataset.src;
+              video.load();
+            }
+            video.dataset.loaded = 'true';
+          }
+          video.play().catch(()=>{});
+        } else {
+          video.pause();
+        }
+      });
+    }, {rootMargin:'200px'});
+    lazyVideos.forEach(video=>videoObserver.observe(video));
   }
 
   const navEl = document.querySelector('header.mainnav');
@@ -1489,10 +1549,25 @@
 
   const form = document.getElementById('contactForm');
   const success = document.getElementById('formSuccess');
-  form.addEventListener('submit', (e)=>{
+  form.addEventListener('submit', async (e)=>{
     e.preventDefault();
-    success.classList.add('active');
-    form.querySelectorAll('input, select, textarea, button[type="submit"]').forEach(el=> el.disabled = true);
+    const submitBtn = form.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    try {
+      const res = await fetch('api/submit-form.php', {
+        method: 'POST',
+        body: new FormData(form)
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Erreur inconnue');
+      }
+      success.classList.add('active');
+      form.querySelectorAll('input, select, textarea, button[type="submit"]').forEach(el=> el.disabled = true);
+    } catch (err) {
+      submitBtn.disabled = false;
+      alert("Une erreur est survenue lors de l'envoi. Veuillez réessayer. (" + err.message + ")");
+    }
   });
 
   /* CHATBOT */
